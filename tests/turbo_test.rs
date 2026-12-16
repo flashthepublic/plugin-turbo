@@ -30,7 +30,7 @@ fn signed(json: &str) -> Signed {
 fn the_signed_file_plays_as_it_is_with_its_name() {
     let asked = RsRequest {
         url: "https://turbo.cr/embed/abc123".into(),
-        status: RsRequestStatus::NeedParsing,
+        status: RsRequestStatus::Unprocessed,
         referer: Some("https://forum.example/".into()),
         title: Some("A thread".into()),
         ..Default::default()
@@ -65,7 +65,7 @@ fn a_video_without_a_file_says_why() {
 fn a_turbo_link_is_permanent_as_it_is() {
     let asked = RsRequest {
         url: "https://turbo.cr/embed/abc123".into(),
-        status: RsRequestStatus::NeedParsing,
+        status: RsRequestStatus::Unprocessed,
         referer: Some("https://forum.example/".into()),
         ..Default::default()
     };

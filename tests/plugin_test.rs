@@ -21,7 +21,7 @@ fn call(plugin: &mut Plugin, export: &str, url: &str) -> Result<RsRequest, Error
     let input = RsRequestPluginRequest {
         request: RsRequest {
             url: url.into(),
-            status: RsRequestStatus::NeedParsing,
+            status: RsRequestStatus::Unprocessed,
             ..Default::default()
         },
         credential: None,
