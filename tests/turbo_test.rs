@@ -3,7 +3,7 @@
 mod turbo;
 
 use rs_plugin_common_interfaces::{RsFileType, RsRequest, RsRequestStatus};
-use turbo::{sign_url, signed_request, video_id, Signed};
+use turbo::{permanent_request, sign_url, signed_request, video_id, Signed};
 
 #[test]
 fn a_video_s_page_and_embed_give_its_id() {
@@ -59,4 +59,26 @@ fn a_video_without_a_file_says_why() {
     assert_eq!(gone.unwrap_err(), "video not found");
     let empty = signed_request(&asked, signed(r#"{"success":true}"#));
     assert!(empty.is_err());
+}
+
+#[test]
+fn a_turbo_link_is_permanent_as_it_is() {
+    let asked = RsRequest {
+        url: "https://turbo.cr/embed/abc123".into(),
+        status: RsRequestStatus::NeedParsing,
+        referer: Some("https://forum.example/".into()),
+        ..Default::default()
+    };
+    let permanent = permanent_request(&asked).expect("a Turbo link");
+    assert!(permanent.permanent);
+    assert_eq!(permanent.url, asked.url);
+    assert_eq!(permanent.status, RsRequestStatus::Unprocessed);
+    assert_eq!(permanent.kind, Some(RsFileType::Video));
+    assert_eq!(permanent.referer, asked.referer);
+
+    let other = RsRequest {
+        url: "https://video.example/embed/abc123".into(),
+        ..Default::default()
+    };
+    assert_eq!(permanent_request(&other), None);
 }

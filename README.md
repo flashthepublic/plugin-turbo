@@ -6,6 +6,9 @@ A request plugin: a Turbo video's link, its page (`https://turbo.cr/v/<id>`) or 
 - The file's link is the one Turbo's player asks for (`/api/sign?v=<id>`): it plays and
   downloads as it is, with no referer or cookie, for a few hours. It is `finalPublic`,
   not permanent, and marked a video, named as it was uploaded.
+- The video's own link is its permanent link (`request_permanent`), `unprocessed`: the
+  server keeps it and has this plugin sign it again when it downloads it. Adding a
+  video needs it.
 - A video Turbo no longer has answers 410, a rate limit 429; any other link is not this
   plugin's (404).
 - When Turbo moves, put its new domain first in `DOMAINS` (`src/turbo.rs`).

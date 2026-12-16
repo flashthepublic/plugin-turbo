@@ -14,6 +14,10 @@ fn build_plugin() -> Plugin {
 }
 
 fn process(plugin: &mut Plugin, url: &str) -> Result<RsRequest, Error> {
+    call(plugin, "process", url)
+}
+
+fn call(plugin: &mut Plugin, export: &str, url: &str) -> Result<RsRequest, Error> {
     let input = RsRequestPluginRequest {
         request: RsRequest {
             url: url.into(),
@@ -24,7 +28,7 @@ fn process(plugin: &mut Plugin, url: &str) -> Result<RsRequest, Error> {
         params: None,
     };
     let input = serde_json::to_string(&input).unwrap();
-    let output = plugin.call::<&str, &str>("process", &input)?;
+    let output = plugin.call::<&str, &str>(export, &input)?;
     Ok(serde_json::from_str(output).unwrap())
 }
 
@@ -44,5 +48,17 @@ fn a_video_link_gives_its_signed_file() {
 fn other_links_are_not_its() {
     let mut plugin = build_plugin();
     let error = process(&mut plugin, "https://video.example/v/abc").unwrap_err();
+    assert!(error.to_string().contains("Not supported"), "{error}");
+}
+
+#[test]
+fn a_video_link_is_its_permanent_link() {
+    let mut plugin = build_plugin();
+    let link = "https://turbo.cr/embed/abc123";
+    let permanent = call(&mut plugin, "request_permanent", link).expect("a permanent link");
+    assert!(permanent.permanent);
+    assert_eq!(permanent.url, link);
+    assert_eq!(permanent.status, RsRequestStatus::Unprocessed);
+    let error = call(&mut plugin, "request_permanent", "https://video.example/v/abc").unwrap_err();
     assert!(error.to_string().contains("Not supported"), "{error}");
 }
