@@ -6,7 +6,7 @@ use rs_plugin_common_interfaces::{
 
 pub mod turbo;
 
-use turbo::{sign_url, signed_request, video_id, Signed};
+use turbo::{permanent_request, sign_url, signed_request, video_id, Signed};
 
 /// The version Redseat shows for the plugin: the minor of the crate version
 /// (0.N.0 is version N), so a release can't report an older number.
@@ -64,4 +64,13 @@ pub fn process(Json(input): Json<RsRequestPluginRequest>) -> FnResult<Json<RsReq
     signed_request(&request, signed)
         .map(Json)
         .map_err(|message| error(message, 502))
+}
+
+/// A Turbo video's link, kept as it is: the server reads it again (`process`) when it
+/// downloads it. Any other link is not ours (404).
+#[plugin_fn]
+pub fn request_permanent(Json(input): Json<RsRequestPluginRequest>) -> FnResult<Json<RsRequest>> {
+    permanent_request(&input.request)
+        .map(Json)
+        .ok_or_else(|| error("Not supported", 404))
 }

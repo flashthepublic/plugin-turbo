@@ -84,3 +84,17 @@ pub fn signed_request(request: &RsRequest, signed: Signed) -> Result<RsRequest, 
         ..request.clone()
     })
 }
+
+/// A Turbo video's link is permanent: it stays valid, and is signed again whenever it is
+/// read (`process`). The request keeps its link, as a video, `Unprocessed`: the server
+/// has request plugins read that (it gives `NeedParsing` to yt-dlp instead). `None` for
+/// any other link.
+pub fn permanent_request(request: &RsRequest) -> Option<RsRequest> {
+    video_id(&request.url)?;
+    Some(RsRequest {
+        status: RsRequestStatus::Unprocessed,
+        permanent: true,
+        kind: request.kind.clone().or(Some(RsFileType::Video)),
+        ..request.clone()
+    })
+}
